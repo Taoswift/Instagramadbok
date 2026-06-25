@@ -1,0 +1,65 @@
+#!name=Instagram 去广告 - 混合版 Pro
+#!desc=增强型混合规则+脚本去广告：彻底清除 Feed/Stories/Reels 中的所有广告。包含更新的广告域名库。
+#!icon=https://raw.githubusercontent.com/github/explore/main/topics/instagram/instagram.png
+#!author=GitHub Copilot
+#!date=2026-06-25
+#!system=ios
+
+[Rule]
+# ========== 规则层：直接拦截广告请求 ==========
+
+# Instagram API 广告端点
+URL-REGEX,^https?://i\.instagram\.com/api/v1/(ads|adaccounts|ad_recommendations|ads_manager|advertiser).*$,REJECT
+URL-REGEX,^https?://i\.instagram\.com/api/v1/feed/(?:timeline|timeline_feed_unseen).*ad.*$,REJECT
+URL-REGEX,^https?://i\.instagram\.com/api/v1/stories/.*(?:ad|sponsored).*$,REJECT
+URL-REGEX,^https?://i\.instagram\.com/api/v1/reels_media.*(?:ad|sponsored).*$,REJECT
+URL-REGEX,^https?://i\.instagram\.com/api/v1/discover.*(?:ad|sponsored).*$,REJECT
+
+# Facebook Graph API 广告相关
+URL-REGEX,^https?://graph\.(?:instagram|facebook)\.com/.*(?:ads|advertiser|promoted|ad_account|adset).*$,REJECT
+
+# 通用广告域名和路径
+URL-REGEX,^https?://(?:.*\.)?(?:ads|ad|igads|igcrs|igsp)\.(?:instagram|facebook|cdninstagram)\.com/.*$,REJECT
+URL-REGEX,^https?://cdninstagram\.com/.*(?:ad_|ads?|advertiser|sponsored|promoted).*$,REJECT
+
+# 独立广告域名 - 直接 REJECT
+DOMAIN-SUFFIX,ads.instagram.com,REJECT
+DOMAIN-SUFFIX,ad.instagram.com,REJECT
+DOMAIN-SUFFIX,igads.com,REJECT
+DOMAIN-SUFFIX,igcrs.com,REJECT
+DOMAIN-SUFFIX,igsp.com,REJECT
+DOMAIN-SUFFIX,instagram-ads.com,REJECT
+
+[Script]
+# ========== 脚本层：清除 JSON 中的广告对象 ==========
+
+# Feed 广告清除 - 处理主 Feed 返回
+instagram-feed = http-response ^https?://i\.instagram\.com/api/v1/feed/(timeline|timeline_feed_unseen|user_timeline) script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Feed清除
+
+# Stories 广告清除
+instagram-stories = http-response ^https?://i\.instagram\.com/api/v1/(stories|feed/reels_tray) script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Stories清除
+
+# Reels 广告清除
+instagram-reels = http-response ^https?://i\.instagram\.com/api/v1/reels_media script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Reels清除
+
+# Explore/发现页面
+instagram-explore = http-response ^https?://i\.instagram\.com/api/v1/discover/ script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Explore清除
+
+# GraphQL 查询（某些新 API 格式）
+instagram-graphql = http-response ^https?://i\.instagram\.com/api/graphql script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-GraphQL清除
+
+[MITM]
+hostname = i.instagram.com, graph.instagram.com, graph.facebook.com, cdninstagram.com, instagram-ads.com
+
+# ========== 使用说明 ==========
+# 1. 规则层：拦截明确的广告 API 端点和域名
+# 2. 脚本层：深入 JSON 响应，删除广告对象字段
+# 3. 建议同时启用规则和脚本
+# 4. 需在 Loon 中启用 MITM 证书管理
+# 5. 如脚本 URL 不可用，请使用本地文件路径替换
+#
+# 脚本优化：
+# - 递归遍历 JSON 树，识别广告标记（is_ad, is_sponsored 等）
+# - 删除包含广告元数据的对象
+# - 防止内存溢出和循环引用
+# - 支持错误降级（失败时返回原始响应）

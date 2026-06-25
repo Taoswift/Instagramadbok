@@ -1,0 +1,30 @@
+#!name=Instagram 去广告 - 混合版
+#!desc=规则 + 脚本混合版：彻底拦截 Instagram 广告，包括 Feed 内嵌广告清除
+#!icon=https://raw.githubusercontent.com/github/explore/main/topics/instagram/instagram.png
+#!author=GitHub Copilot
+#!date=2026-06-25
+#!system=ios
+
+[Rule]
+# 规则层：直接拦截独立广告请求和广告域名
+URL-REGEX,^https?://i\.instagram\.com/api/v1/(?:ads|adaccounts|ad_recommendations|ads_manager|advertiser|ad_campaigns|stories/.*(?:ad|sponsored)|feed/.*(?:ad|sponsored)|discover/.*(?:ad|sponsored)).*$,REJECT
+URL-REGEX,^https?://graph\.(?:instagram|facebook)\.com/.*(?:ads|advertiser|promoted|sponsored).*$,REJECT
+URL-REGEX,^https?://.*\.(?:facebook|fbcdn|instagram|cdninstagram)\.com/.*(?:ad_|ads?|advertiser|sponsored|promoted).*$,REJECT
+DOMAIN-SUFFIX,ads.instagram.com,REJECT
+DOMAIN-SUFFIX,ad.instagram.com,REJECT
+DOMAIN-SUFFIX,igads.com,REJECT
+DOMAIN-SUFFIX,igcrs.com,REJECT
+DOMAIN-SUFFIX,igsp.com,REJECT
+
+[Script]
+# 脚本层：清除 Feed/Story/Reels 中的嵌入式广告对象
+instagram-feed-clean = http-response ^https?://i\.instagram\.com/api/v1/(feed|stories|reels_media|timeline|graphql) script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=Instagram广告清除
+
+[MITM]
+hostname = i.instagram.com,graph.instagram.com,graph.facebook.com,cdninstagram.com
+
+# 使用说明：
+# 1) 规则层拦截明确的广告请求和域名（REJECT）
+# 2) 脚本层清除 Feed/Stories/Reels JSON 响应中的广告字段
+# 3) 需同时启用规则和脚本获得最佳效果
+# 4) 建议在 Loon 设置中启用 MITM 证书以处理 HTTPS
