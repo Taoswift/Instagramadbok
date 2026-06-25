@@ -34,19 +34,19 @@ DOMAIN-SUFFIX,instagram-ads.com,REJECT
 # ========== 脚本层：清除 JSON 中的广告对象 ==========
 
 # Feed 广告清除 - 处理主 Feed 返回
-instagram-feed = http-response ^https?://i\.instagram\.com/api/v1/feed/(timeline|timeline_feed_unseen|user_timeline) script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Feed清除
+instagram-feed = http-response ^https?://i\.instagram\.com/api/v1/feed/(timeline|timeline_feed_unseen|user_timeline) script-path=https://raw.githubusercontent.com/Taoswift/Instagramadbok/refs/heads/main/InstagramAdBlock-Pro.js, requires-body=true, timeout=10, tag=IG-Feed清除
 
 # Stories 广告清除
-instagram-stories = http-response ^https?://i\.instagram\.com/api/v1/(stories|feed/reels_tray) script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Stories清除
+instagram-stories = http-response ^https?://i\.instagram\.com/api/v1/(stories|feed/reels_tray) script-path=https://raw.githubusercontent.com/Taoswift/Instagramadbok/refs/heads/main/InstagramAdBlock-Pro.js, requires-body=true, timeout=10, tag=IG-Stories清除
 
 # Reels 广告清除
-instagram-reels = http-response ^https?://i\.instagram\.com/api/v1/reels_media script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Reels清除
+instagram-reels = http-response ^https?://i\.instagram\.com/api/v1/reels_media script-path=https://raw.githubusercontent.com/Taoswift/Instagramadbok/refs/heads/main/InstagramAdBlock-Pro.js, requires-body=true, timeout=10, tag=IG-Reels清除
 
 # Explore/发现页面
-instagram-explore = http-response ^https?://i\.instagram\.com/api/v1/discover/ script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-Explore清除
+instagram-explore = http-response ^https?://i\.instagram\.com/api/v1/discover/ script-path=https://raw.githubusercontent.com/Taoswift/Instagramadbok/refs/heads/main/InstagramAdBlock-Pro.js, requires-body=true, timeout=10, tag=IG-Explore清除
 
 # GraphQL 查询（某些新 API 格式）
-instagram-graphql = http-response ^https?://i\.instagram\.com/api/graphql script-path=https://d.ai-scripts.local/instagram-clean.js, requires-body=true, timeout=10, tag=IG-GraphQL清除
+instagram-graphql = http-response ^https?://i\.instagram\.com/api/graphql script-path=https://raw.githubusercontent.com/Taoswift/Instagramadbok/refs/heads/main/InstagramAdBlock-Pro.js, requires-body=true, timeout=10, tag=IG-GraphQL清除
 
 [MITM]
 hostname = i.instagram.com, graph.instagram.com, graph.facebook.com, cdninstagram.com, instagram-ads.com
